@@ -806,31 +806,12 @@ public class SChangeFactory {
 						(rec ? curtp.charAt(1)+"" : "")+"(:"+parenMapInProgress.size());
 				parenMapInProgress.add(curtp+":"+corrOpenIndex); 
 			}
-			else
-			{
-				if(curtp.charAt(0) == '[')
-				{
-					if ( curtp.charAt(curtp.length() - 1) != ']' && curtp.length() <= 3)
-						throw new RuntimeException("Error : illegitimate use of FeatMatrix brackets : "+curtp);
-					curtp = curtp.substring(1, curtp.length() - 1);
-				}
-				if (curtp.contains("[") && curtp.contains("]"))  throw new RuntimeException( 
-					"Error : illegitimate usage of brackets " + curtp); 
-				
+			else {
 				parenMapInProgress.add("i"+thePlaceRestrs.size()) ;
-				if(UTILS.phoneSymbToFeatsMap.containsKey(curtp))
-					thePlaceRestrs.add(new Phone(UTILS.phoneSymbToFeatsMap.get(curtp), UTILS.featIndices, UTILS.phoneSymbToFeatsMap));
-				else if ("#+".contains(curtp))
-					thePlaceRestrs.add(new Boundary(("#".equals(curtp) ? "word " : "morph ") + "bound"));
-				else if ("@".equals(curtp))
-					thePlaceRestrs.add(new Boundary("non word bound"));
-				else
-				{
-					if ((curtp.charAt(0) == '[') != (curtp.charAt(curtp.length() - 1) == ']')) throw new RuntimeException( 
-						"Error : mismatch between presenced of opening bracket and presence "
-						+ "of closing bracket --- curtp is "+curtp); 
-					if(curtp.charAt(0) == '[')
-						curtp = curtp.substring(1, curtp.length() - 1).trim(); 
+				if (curtp.contains("[") || curtp.contains("]")){
+					if (curtp.charAt(0) != '[' || curtp.charAt(curtp.length() - 1) != ']' || curtp.length() <= 3)
+						throw new RuntimeException("Error : illegitimate use of FeatMatrix brackets : "+curtp);
+					curtp = curtp.substring(1, curtp.length() - 1).trim(); 
 
 					if(! UTILS.isValidFeatSpecList(curtp, usingNegProxies))	 // current slight over-scope in invoking usingNegPRoxies 
 						throw new RuntimeException( 
@@ -841,7 +822,15 @@ public class SChangeFactory {
 							usingNegProxies ? UTILS.listAlphasInFeatString(curtp, false).size() > 0 : false , /*potentially excessive scope here as guard rail, hopeful won't slow things down too much*/
 													curtp));  
 				}
-			}
+				else 
+				{
+					if ("#+".contains(curtp))
+						thePlaceRestrs.add(new Boundary(("#".equals(curtp) ? "word " : "morph ") + "bound"));
+					else if ("@".equals(curtp))
+						thePlaceRestrs.add(new Boundary("non word bound"));
+					else thePlaceRestrs.add(new Phone(parseSeqPh(curtp))); 
+				}
+			} 
 		}
 		
 
